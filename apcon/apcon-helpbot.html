@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>APCON 2026 Venue Helpbot</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f3;--sur:#fff;--ink:#10282e;--mut:#4d6469;--tea:#0f6e73;--on:#fff;--amb:#f2b134;--bd:#cfdcdc;--me:#10282e;--meT:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1a1d;--sur:#14282c;--ink:#e8f1f1;--mut:#9bb3b6;--tea:#4fb8bd;--on:#08191b;--bd:#27424740;--me:#e8f1f1;--meT:#0c1a1d}}
+:root[data-theme="dark"]{--bg:#0c1a1d;--sur:#14282c;--ink:#e8f1f1;--mut:#9bb3b6;--tea:#4fb8bd;--on:#08191b;--bd:#274247;--me:#e8f1f1;--meT:#0c1a1d}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;display:flex;flex-direction:column}
+header{background:var(--tea);color:var(--on);padding:12px 16px;border-bottom:5px solid var(--amb)}
+header b{font-size:19px;display:block}header span{font-size:14px;opacity:.9}
+#log{flex:1;overflow-y:auto;padding:14px 14px 4px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:88%;padding:10px 13px;border-radius:14px;white-space:pre-wrap}
+.b{background:var(--sur);border:1px solid var(--bd);align-self:flex-start;border-top-left-radius:3px}
+.u{background:var(--me);color:var(--meT);align-self:flex-end;border-top-right-radius:3px}
+.m strong{font-weight:700}.tag{display:inline-block;background:var(--amb);color:#10282e;border-radius:4px;padding:0 6px;font-weight:700;font-size:14px;margin-right:4px}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:8px 14px}
+#chips button{flex:none;border:1.5px solid var(--tea);background:var(--sur);color:var(--ink);border-radius:20px;padding:8px 14px;font:inherit;font-size:15px}
+form{display:flex;gap:8px;padding:6px 14px 12px}
+input{flex:1;min-width:0;border:1.5px solid var(--bd);background:var(--sur);color:var(--ink);border-radius:10px;padding:11px 12px;font:inherit}
+form button{border:0;background:var(--tea);color:var(--on);border-radius:10px;padding:0 18px;font:inherit;font-weight:700}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amb);outline-offset:1px}
+</style></head><body>
+<header><b>APCON 2026 Venue Helpbot</b><span>PSGIMSR, Coimbatore · ask where to go</span></header>
+<div id="log" aria-live="polite"></div>
+<div id="chips"></div>
+<form id="f"><input id="q" placeholder="Workshop name, room number, or “toilets”" autocomplete="off" aria-label="Your question"><button>Ask</button></form>
+<script>
+var NB="New Academic Block";
+var W=[
+[1,"Lymphomas in Focus: A Stepwise Diagnostic Approach","Dr. Anita Maria Borges Hall","Hall E","4th",0,"4th-floor Lecture Gallery (the New Lecture Gallery), then the Pathology dry practical hall nearby."],
+[2,"Dermatopathology Workshop: From the clinics to morphology and molecular","Dr. C. K. Job Hall","Room 12","2nd",0,"Physio Demo Room 2 and the Physio Lab (clinical physiology lab), on the opposite side of the 2nd floor from the Simulation Lab."],
+[3,"Daily Practice Points in Genitourinary Pathology with AI tools and Medicolegal Panel Discussion","Prof. Dr. B. N. Datta Hall","Room 14","2nd",0,"Simulation Lab, along the toilet side of the 2nd floor, plus the Multifacility hall."],
+[4,"Solid Organ Transplant Pathology: Core Principles, Grading Systems and Organ Specific Considerations","Prof. Dr. N. C. Nayak Hall","Hall D","3rd",0,"3rd-floor Lecture Gallery (centre of the floor), plus the Histo Lab on the Anatomy side."],
+[5,"Understanding Next Generation Sequencing in Diagnostic Pathology","Dr. M. Thangavelu Hall","Room 15","2nd",0,"Simulation Lab seminar hall, 2nd floor."],
+[6,"FISH Workshop on Solid and Hematological Malignancy","Dr. K. P. Deodhar Hall","Room 23","4th",0,"Pathology Demo Room 2.","Old Academic Block"],
+[7,"Standardizing Placental Pathology Reporting","Prof. Dr. Vijay Vinayak (V. V.) Joshi Hall","Room 22","4th",0,"Pathology wet practical hall.","Old Academic Block"],
+[8,"Understanding Hemostasis: Hands-on Coagulation Workshop","Prof. Dr. D. Govinda Reddy Hall","Room 24","5th",0,"Forensic practical lab on the 5th floor, directly above the dry practical hall."],
+[9,"Endometrial Neoplasms: Recent Advances with Special Emphasis on Genetic Profile","Prof. Dr. Prem Nath Wahi Hall","Room 21","4th",0,"Community Medicine demo room 2, 4th floor."],
+[10,"Diagnostic Applications of Flow Cytometry in Haematolymphoid Neoplasm","Prof. Dr. M. Balaraman Nair Hall","Room 8","1st",0,"Research seminar hall.","Old Academic Block"],
+[11,"Workshop on Brain Tumors and Brain Dissection","Prof. Dr. S. K. Shankar Hall","Room 16","3rd",0,"an Anatomy demo room on this floor, and the Anatomy dissection hall in the Old Academic Block, reached by the passage marked “Way to Anat Dissection”."],
+[12,"Towards Non-Invasive Cancer Testing: Liquid Biopsy in Solid Tumors","Prof. Dr. D. Jagannadha Reddy Hall","Room 20","4th",0,"Community Medicine demo room 1, 4th floor."],
+[13,"Building a Culture of Quality in Modern Pathology Laboratories","Dr. S. J. Nagalotimath Hall","Room 9","1st",0,"Research Conference hall.","Old Academic Block"],
+[14,"Pathologic Assessment of Colorectal Cancer: Guidelines, Challenges and Controversies","Dr. Panchanadham Madanagopalan Hall","Room 19","3rd",0,"Pharmacology seminar hall and Anatomy osteology lab.","Old Academic Block"],
+[15,"AI in Pathology for Diagnosis, Academics, Research and Publication","Prof. Dr. V. Ramalingaswami Hall","Room 10","1st",0,"Library seminar hall (the Library cum Seminar Room on the Biochemistry floor).","Old Academic Block"]];
+
+var GET="The entrance faces the Main Auditorium. Take Lift 1, Lift 2 or the stairs from the ground-floor lobby. Use the ramp for step-free access.";var OLD="The Old Academic Block is just east of the New Academic Block, and its entrance is near B Block. Use its lift or stairs to reach your floor.";
+var W_TXT="<strong>Drinking water (bubble tops)</strong>\nOld Academic Block: opposite the wet practical hall (4th floor), Pathology demo room (4th floor), Anatomy demo room (3rd floor), and the MET coffee serving area (1st floor).\nNew Academic Block: opposite the lift on the 5th floor, Community Medicine demo area (4th floor), and opposite the lift on the 3rd floor.";
+var C={1:"Dr. Sakthi Sankari, 9791219614",2:"Dr. Pavithra, 9597314775",3:"Dr. Monica, 9486441117",4:"Dr. Harini Devi, 8667563540",5:"Dr. Vidhya, 9677774770",6:"Dr. Priyadarshini, 9600201766",7:"Dr. Umamaheswari, 9894341051",8:"Dr. Eliz, 9943373906",9:"Dr. Varthika Goel, 8971026123",10:"Dr. Nidhya, 9500907601",11:"Dr. Ruveka, 9788819499",12:"Dr. Suveka, 9500035521",13:"Dr. Sathyavathy, 9342082013",14:"Dr. Divya, 9789991156",15:"Dr. Abinaya, 6381599487"};
+var LG="Halls B to E are the lecture galleries of the New Academic Block: Hall B on the 1st floor, Hall C on the 2nd, Hall D on the 3rd and Hall E on the 4th.";
+var D={"2":"<strong>2 December: Workshops</strong>\n15 workshops run in the New and Old Academic Blocks. Tell me your workshop number or room for directions. Workshops run from 8 am to 5 pm.",
+"3":"<strong>3 December</strong> (Main Auditorium unless stated)\n7:45 am Registration\n8:30 am Inauguration\n9:00 am Guest lecture: Dr. Murali Varma, Computational Pathology\n10:00 am Tea\n10:30 am Slide seminar: rare non-neoplastic lesions on needle biopsy\n12:30 pm Lunch\n1:30 pm Slide seminar: Dr. Murali Varma, Pitfalls in Genito Urinary Pathology\n2:30 pm Symposium: ancillary testing in GI cancers\n4:30 pm General Body Meeting of IAP-ID (Hall B, 1st-floor lecture gallery)\n5:30 pm Meeting concludes, tea\n6:00 pm IAPM inauguration",
+"4":"<strong>4 December</strong> (Main Auditorium unless stated)\n8:30 am Award paper presentations\n10:20 am Dr B K Aikat Oration: Asaranti Kar\n11:10 am Tea break and poster walk\n11:25 am Guest lecture 1: Abbas Agaimy, soft tissue neoplasia\n12:15 pm Panel discussion 1: crafting a career in pathology\n1:00 pm Lunch and poster viewing\n2:00 to 5:00 pm Parallel sessions: Beginners Café in the Main Auditorium; moderated slide seminars in Halls B and C; CME in Hall D (NGS, then CNS tumours); Haematology in Hall E\n5:00 to 8:00 pm Poster review and proffered papers\n3:00 pm ICP executive council (Principal’s office conference room, Old Academic Block ground floor)\n4:00 pm IJPM editorial board (MET Seminar Hall)\n5:00 pm IAPM executive council (MET Seminar Hall)\n8:00 pm Dinner\n\n"+LG,
+"5":"<strong>5 December</strong> (Main Auditorium unless stated)\n8:30 am Dr Gaya Prasad Memorial Symposium\n9:20 am ICP Oration: Vani Santosh\n10:10 am Dr C I Jhala Oration: Vatsala Misra\n10:55 am Tea break and poster walk\n11:20 am Tamil Nadu and Puducherry Chapter Oration: Prathiba D\n12:05 pm Haematology seminar (Main Auditorium) and Panel discussion 3 on pathology education (B Block Auditorium)\n12:45 pm Guest lecture 2: Kamaljeet Singh, 2026 WHO breast tumour update\n1:30 pm Lunch and poster review\n2:00 to 4:00 pm Oncopath slide seminars in Halls B to E, and Beginners Café in the Main Auditorium\n4:00 pm Poster review and proffered papers; ICP GBM (Main Auditorium)\n5:00 pm IAPM GBM (Main Auditorium)\n8:00 pm Banquet dinner\n\n"+LG,
+"6":"<strong>6 December</strong>\n8:30 am Timely topic: quality control of AI assisted pathology (Main Auditorium)\n9:20 am Plenary poster award session (Main Auditorium)\n10:40 am Usha Hardas infectious disease symposium (Main Auditorium), and Practicing Pathologists’ session (B Block Auditorium)\n11:40 am Tea break\n12:00 pm APCON PG and UG quizzes (venues to be updated)\n1:00 pm Valedictory function\n1:30 pm Concluding lunch"};
+var MA="Main Auditorium",HB="Hall B (1st-floor lecture gallery)",HC="Hall C (2nd-floor lecture gallery)",HD="Hall D (3rd-floor lecture gallery)",HE="Hall E (4th-floor lecture gallery)",BB="B Block Auditorium",TBC="Venue to be updated",S=[];
+function r(d,s,e,n,v,p){S.push({d:d,s:s,e:e,n:n,v:v,p:p||""})}
+r(3,"07:45","08:30","Registration","In front of the "+MA);
+r(3,"08:30","09:00","Inauguration",MA);
+r(3,"09:00","10:00","Guest lecture: Computational Pathology, “Let’s make haste slowly”",MA,"Dr. Murali Varma, University Hospital of Wales, Cardiff");
+r(3,"10:00","10:30","Tea","Tea points (see Food)");
+r(3,"10:30","12:30","Slide seminar: Oddities in the Ordinary, rare non-neoplastic lesions on needle biopsy",MA,"Moderators: Vinaya Shah, Pradeep Vaideeswar. Panellists: Ashvini Kolhe, Asaranti Kar, Rajni Yadav, Sangita Margam, Anitha Padmanabhan, Usha Kini, Diya Meermira, Rajalakshmi Tirumalae, K P Aravindan");
+r(3,"12:30","13:30","Lunch","Lunch counters (see Food)");
+r(3,"13:30","14:30","Slide seminar: Pitfalls in Genito Urinary Pathology",MA,"Dr. Murali Varma");
+r(3,"14:30","16:30","Symposium: Ancillary testing in gastrointestinal cancers, guidelines, practices and pitfalls",MA,"Moderator: Rajni Yadav (AIIMS, New Delhi). Panellists: Surbhi Goyal, Anuradha Sekaran, Munita Bal");
+r(3,"16:30","17:30","General Body Meeting of IAP-ID",HB);
+r(3,"17:30","18:00","Meeting concludes and tea","Tea points (see Food)");
+r(3,"18:00","","IAPM inauguration",MA);
+r(4,"08:30","10:15","Dr K C Basu Mallick Award papers (5) and K S Ratnakar Best Paper (4) award presentations",MA);
+r(4,"10:20","11:05","Dr B K Aikat Oration: Beyond Death, three decades of discovery, dilemma and diagnosis through perinatal and adult autopsy",MA,"Asaranti Kar, SCB Medical College, Cuttack");
+r(4,"11:10","11:25","Tea break and poster walk","Tea points (see Food)");
+r(4,"11:25","12:10","Guest lecture 1: Evolution of the taxonomy of soft tissue neoplasia in the molecular era, blessing or curse?",MA,"Abbas Agaimy, University Hospital Erlangen, Germany");
+r(4,"12:15","13:00","Panel discussion 1: Crafting a career in pathology, opportunities and challenges in the era of social media and AI",MA,"Shalini Mullick, S Shanthakumari. Panelists: Payal Keswarpu, D. Jeevan, Saranya Singaravel, Sujay Prasad");
+r(4,"13:00","14:00","Lunch and poster viewing","Lunch counters (see Food)");
+r(4,"14:00","14:30","Beginners Café: Virtual tour of pathology",MA,"Nadeem Tanveer, Tripti Nakra");
+r(4,"14:30","15:00","Beginners Café: Art of doing a thesis",MA,"Ravi Phulware, Mukund N Sable");
+r(4,"15:00","15:30","Beginners Café: Morphological approach in soft tissue tumours",MA,"K. Valarmathi");
+r(4,"15:30","16:00","Beginners Café: Know your microscope",MA,"Shilpi Sahu, Rahul K Rajbhar");
+r(4,"16:00","16:30","Beginners Café: Basic grossing techniques",MA,"Sonal Sharma, Anju Khairwa, Nadeem Tanveer");
+r(4,"16:30","17:00","Beginners Café: Medical autopsy, impact of unveiling the final diagnosis",MA,"Col Vandana Rana, Lt Col Prachi Nichat");
+r(4,"14:00","15:00","Moderated slide seminar: Hematolymphoid tumors",HB,"Saumya Ranjan Mallick. Expert panelists: Rakhee Kar, Elanthenral, Sigamani, Ganesh K V. Faculty: Prashant Ramteke, Ganesh");
+r(4,"14:00","15:00","Moderated slide seminar: Nodular liver lesions",HC,"Rachana Chaturvedi. Expert panelists: Siddhartha Datta Gupta, Kedar Deodhar, Munita Bal. Faculty: Surbhi Goyal, Malini Eapen, Subhash Yadav, Nalini Bansal, Chhagan Bihari, Mayura Kekan");
+r(4,"14:00","15:00","CME: Next-Generation Sequencing (NGS) in diagnostic pathology",HD,"Vivek Gupta, Anil Tarigopula, Sushant Vinirkar");
+r(4,"14:00","15:00","Hematology: MDS/MPN, smears to sequence",HE,"Bhushan Asthana, S Venkatesan, Ankur Ahuja, Rama Hariharan");
+r(4,"15:00","16:00","Moderated slide seminar: Appendicular tumors",HB,"Chaitra V. Expert panelists: Malathi M, Ruchi Mittal, Shanthi Velusamy. Faculty: S Shanmuga Priya, Sivaranjani S, Sujith U, Shalaka A. Deshpande, Vidhya Lakshmi S");
+r(4,"15:00","16:00","Moderated slide seminar: Ear tumors",HC,"Varsha Dhume. Expert panelists: Asawari Patil, Paromita Roy, Anita KR. Faculty: Saral Madan, Vishesha Adhvaryu, Azmat Momin, Anjali Balu, Rakesh Gupta");
+r(4,"15:00","16:00","CME: Pathology of testis in DSD, morphology, mimics and malignancy risk",HD,"Uttara Chatterjee, Seema Kaushal, Suravi Mohanty, Umamaheswari G");
+r(4,"15:00","16:00","Hematology: Thalassemia and hemoglobinopathies",HE,"Bidyut Krishna Goswami, Rupsha Dutta Pal, Rashmi Kushwaha, Rakhee Kar, Jaya Bagchi Samaddar");
+r(4,"16:00","17:00","Moderated slide seminar: Skin appendageal tumors",HB,"Uma Nahar Saikia. Expert panelists: Meera Thomas, Sonal Sharma, Rajalakshmi Tirumalae, Sudheer Kumar Arava, Reena Tomar, Priti, Sanjay Sriram");
+r(4,"16:00","17:00","Moderated slide seminar: Thyroid tumours",HC,"Amit Kumar Adhya. Expert panelists: Munita Meenu Bal, Megha Joshi, Suvradeep Mitra, Debajyoti Chatterjee. Faculty: Jyoti Verma, Meenakshi Mohapatro, Veenaa N.N, Akshatha Nayak");
+r(4,"16:00","17:00","CME: Advances in CNS tumor diagnostics in the molecular era",HD,"Vaishali Suri, Suvendu Purkait, Anila Sharma, Megha S. Uppin");
+r(4,"16:00","17:00","Hematology: Going beyond PT and aPTT, viscoelastic methods for global hemostasis assessment",HE,"Tushar Sehgal, Narender Kumar, Jyoti Kotwal");
+r(4,"17:00","20:00","Poster review",TBC);
+r(4,"17:00","20:00","Proffered papers","Halls B to E");
+r(4,"15:00","16:00","ICP executive council meeting","Principal’s office conference room, Old Academic Block ground floor");
+r(4,"16:00","17:00","IJPM editorial board meeting","MET Seminar Hall, Old Academic Block");
+r(4,"17:00","19:00","IAPM executive council meeting","MET Seminar Hall, Old Academic Block");
+r(4,"20:00","","Dinner","Dining points (see Food)");
+r(5,"08:30","09:15","Dr Gaya Prasad Memorial Symposium: The art and science of visuals in pathology",MA,"Vijay Shankar S, Ranjan Agrawal, Saranya Singaravel");
+r(5,"09:20","10:05","ICP Oration: Bridging the gap, advances in CNS tumor diagnostics and the challenges of resource availability",MA,"Vani Santosh, NIMHANS, Bengaluru");
+r(5,"10:10","10:55","Dr C I Jhala Oration: Changes and advancements in pathology education, diagnosis and publications, 1986 to 2026",MA,"Vatsala Misra, MLNMC, Prayagraj");
+r(5,"10:55","11:15","Tea break and poster walk","Tea points (see Food)");
+r(5,"11:20","12:05","Tamil Nadu and Puducherry Chapter Oration: Nurture the future generation, AI: Attitude and Intelligence",MA,"Prathiba D, Melmaruvathur Adiparasakthi Institute of Medical Sciences and Research");
+r(5,"12:05","12:40","Haematology slide seminar and Panel discussion 2: From flow cytometry to genomics, evolving diagnostics in acute leukemia",MA,"Mrinalini Kotru, Gurmeet Singh, Shilpi More, Shivangi Harankhedhar");
+r(5,"12:05","12:40","Panel discussion 3: Assessment of pathology education in India",BB,"Anshu, Siddhartha Datta Gupta, Asitava Deb Roy, K Swaminathan. PG student panelists: Ezhil Oviya Buvanendra Babu, Shraddha Singh, Sherene Megha");
+r(5,"12:45","13:30","Guest lecture 2: 2026 WHO update on classification of breast tumors",MA,"Kamaljeet Singh, Brown University, USA");
+r(5,"13:30","14:00","Lunch and poster review","Lunch counters (see Food)");
+r(5,"14:00","14:30","Beginners Café: Basic nomenclature used in molecular pathology",MA,"Deepak K Mishra");
+r(5,"14:30","15:00","Beginners Café: Understanding eye histology",MA,"Dilip K Mishra");
+r(5,"15:00","15:30","Beginners Café: Basics of confocal microscopy",MA,"R Selvakumar");
+r(5,"15:30","16:00","Beginners Café: Skin biopsies, pattern-based approach",MA,"Amit K Yadav");
+r(5,"14:00","15:00","Oncopath slide seminar: Real intelligence in unravelling newly recognized or provisional tumor entities in bone and soft tissue",HB,"Bharat Rekhi, Abbas Agaimy, Sunil Pasricha, Adarsh W Barwad");
+r(5,"14:00","15:00","Oncopath slide seminar: Core biopsies from lung mass",HC,"Pramita Sahu, Gayatri Rath, Tummidi Santosh");
+r(5,"14:00","15:00","Oncopath slide seminar: Spindle cell tumor of breast",HD,"Monika Singh, Shramana Mandal, Anila Sharma, J Sree Rekha, Aminder Singh");
+r(5,"14:00","15:00","Oncopath slide seminar: Spotlight on adrenal tumours",HE,"Sandhya Sundaram, Chandramouleeswari K, Poonam Elhance, Swaminathan K, Usha Kini");
+r(5,"15:00","16:00","Oncopath slide seminar: Deciphering urinary bladder cancer, basics, morphology and molecular pathology",HB,"Jitendra Singh Nigam, Ashok Singh, Jyotsna Naresh Bharti, Seema Kaushal, Biswajit Dey, Tarun Kumar");
+r(5,"15:00","16:00","Oncopath slide seminar: Case-based learning in gynecological cancer pathology",HC,"Santosh Menon, Anila Sharma, Preethi T R, Divya Midha, Nalini Gupta, Gundimeda V R N Krishna Kanth");
+r(5,"15:00","16:00","Oncopath slide seminar: Cervical pathology at the crossroads, morphology, molecular and machine learning",HD,"Charanjeet Ahluwalia, Shilpi Agarwal, Sana Ahuja");
+r(5,"15:00","16:00","Oncopath slide seminar: Trephine biopsies interpretation (stains, IHC and ISH)",HE,"Tara Roshni Paul, Shantveer G Uppin, Faiq Ahmed");
+r(5,"16:00","17:00","Poster review",TBC);
+r(5,"16:00","17:00","Proffered papers","Halls B to E");
+r(5,"16:00","17:00","ICP General Body Meeting (GBM)",MA);
+r(5,"17:00","19:00","IAPM General Body Meeting (GBM)",MA);
+r(5,"20:00","","Banquet dinner","Dining points (see Food)");
+r(6,"08:30","09:15","Timely topic: Quality control of AI assisted pathology",MA,"Parikshit Sanyal, Rajiv Kaushal");
+r(6,"09:20","10:35","Plenary poster award session",MA);
+r(6,"10:40","11:40","Usha Hardas Infectious Disease Symposium: Infections of GIT, clues under the microscope",MA,"Karthikeyan TM, Sakthisankari Shanmugasundaram, Lavanya S, L. Venkatakrishnan");
+r(6,"10:40","11:40","Practicing Pathologists’ session: Adoption of digital pathology and AI in the era of precision medicine",BB,"Alok Sharma, Rajiv Kaushal, Rajiv Tangri, Vinod PK, Kunal Sharma");
+r(6,"11:40","12:00","Tea break","Tea points (see Food)");
+r(6,"12:00","13:00","APCON PG Quiz 2026, platform round",TBC,"Moderator: Aditya Agnihotri. Team: Ranjana Ranade, Basavaraj Yamkanamardi");
+r(6,"12:00","13:00","APCON UG Quiz 2026, platform round",TBC,"Moderator: Indranil Chakrabarty. Team: Suvendu Purkait, Devajit Nath, Gunvanti Rathod, Parth Rajendragiri Goswami");
+r(6,"13:00","13:30","Valedictory function and installation of new office bearers","Venue not stated in the programme");
+r(6,"13:30","","Concluding lunch","Lunch counters (see Food)");
+function tm(x){var a=x.split(":"),h=+a[0];return (h%12||12)+":"+a[1]+(h>=12?" pm":" am")}
+function mi(x){var a=x.split(":");return +a[0]*60+ +a[1]}
+function fm(s){return "<strong>"+s.n+"</strong>\nDec "+s.d+", "+tm(s.s)+(s.e?" to "+tm(s.e):"")+"\n"+s.v+(s.p?"\n"+s.p:"")}
+function lst(a){return a.slice(0,6).map(fm).join("\n\n")+(a.length>6?"\n\nAsk about a specific session or speaker for the rest.":"")}
+function hs(x){var H="Hall "+x.toUpperCase(),l=S.filter(function(s){return s.v.indexOf(H)==0}).map(function(s){return "Dec "+s.d+", "+tm(s.s)+": "+s.n});return l.length?"\n\nSessions in "+H+":\n"+l.join("\n"):""}
+function prog(t){
+var dm=t.match(/dec(?:ember)?\.?\s*([3-6])/),day=dm?+dm[1]:0,tq=t.match(/(\d{1,2})(?::(\d{2}))?\s*(am|pm)/);
+if(tq){if(!day)return "Which day? Say, for example, “Dec 4 at 2 pm”.";var h=+tq[1]%12+(tq[3]=="pm"?12:0),m=h*60+(+tq[2]||0),a=S.filter(function(s){return s.d==day&&mi(s.s)<=m&&mi(s.e||s.s)>m});return a.length?"<strong>On at "+tq[0]+" on Dec "+day+"</strong>\n\n"+lst(a):"Nothing is scheduled at that time on Dec "+day+". Ask for the full day to see the programme."}
+if(/\b(now|next|going on|happening|right now|today)\b|what.s on/.test(t)){var n=new Date(),d=n.getFullYear()==2026&&n.getMonth()==11?n.getDate():0;
+if(d==2)return D[2];if(d<3||d>6)return "The conference runs 3 to 6 December. Tell me a day, for example “Dec 4”.";
+var c=n.getHours()*60+n.getMinutes(),on=S.filter(function(s){return s.d==d&&mi(s.s)<=c&&mi(s.e||s.s)>c}),up=S.filter(function(s){return s.d==d&&mi(s.s)>c}).sort(function(a,b){return mi(a.s)-mi(b.s)}),nx=up.length?up.filter(function(s){return s.s==up[0].s}):[];
+return (on.length?"<strong>On now</strong>\n\n"+lst(on):"Nothing is on right now.")+(nx.length?"\n\n<strong>Up next</strong>\n\n"+lst(nx):"")}
+var stop=/^(the|and|when|where|what|who|whom|does|with|from|will|about|tell|give|show|time|timing|venue|speaker|speakers|moderator|moderators|session|sessions|talk|dec|december|day|which|that|this|have|are|for|any|please|there|their|into|held|take|place|start|starts|end|ends|programme|program|schedule|hall|room|floor|block|lab)$/;
+var tk=t.split(/[^a-z0-9]+/).filter(function(x){return x.length>2&&!stop.test(x)});
+if(!tk.length)return null;
+var sc=S.filter(function(s){return !day||s.d==day}).map(function(s){var h=(s.n+" "+s.p+" "+s.v).toLowerCase(),k=0;tk.forEach(function(x){if(h.indexOf(x)>-1)k++});return[k,s]}).filter(function(x){return x[0]>0}).sort(function(a,b){return b[0]-a[0]});
+if(!sc.length||sc[0][0]<Math.min(2,tk.length))return null;
+return lst(sc.filter(function(x){return x[0]==sc[0][0]}).map(function(x){return x[1]}))}
+var log=document.getElementById("log"),chips=document.getElementById("chips");
+function say(t,c){var d=document.createElement("div");d.className="m "+c;d.innerHTML=t;log.appendChild(d);log.scrollTop=log.scrollHeight}
+function esc(s){return s.replace(/[&<>]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})}
+function setChips(a){chips.innerHTML="";a.forEach(function(x){var b=document.createElement("button");b.textContent=x;b.onclick=function(){ask(x)};chips.appendChild(b)})}
+var MAIN=["I’m on foot","I’m in a cab or bus","Registration","Find my workshop","Programme","Airport and station","Food","Water","Toilets","Parking","Get help"];
+function ws(w){var r="<span class='tag'>Workshop "+w[0]+"</span><strong>"+w[1]+"</strong>\n"+w[2]+" · "+w[3]+"\nGo to the <strong>"+w[4]+" floor, "+(w[7]||NB)+"</strong>: "+w[6]+"\n\n"+(w[7]?OLD:GET);
+r+="\n\n<strong>Workshop incharge:</strong> "+C[w[0]]+"\nThe room number is on the door.";return r}
+function match(t){var out=[],m;
+if(m=t.match(/(?:workshop|ws|no\.?|#)\s*(\d{1,2})/)){var n=+m[1];W.forEach(function(w){if(w[0]==n)out.push(w)});if(out.length)return out}
+if(m=t.match(/\broom\s*(?:no\.?)?\s*(\d{1,2})/)){W.forEach(function(w){if(w[3]=="Room "+m[1])out.push(w)});if(out.length)return out}
+if(m=t.match(/\bhall\s*([de])\b/)){W.forEach(function(w){if(w[3]=="Hall "+m[1].toUpperCase())out.push(w)});if(out.length)return out}
+var tk=t.split(/[^a-z0-9]+/).filter(function(x){return x.length>3&&!/^(workshop|where|hall|room|floor|find|show|take|about|the|with|from|what)$/.test(x)});
+if(!tk.length)return [];var sc=W.map(function(w){var h=(w[1]+" "+w[2]+" "+w[6]).toLowerCase(),s=0;tk.forEach(function(x){if(h.indexOf(x)>-1)s++});return[s,w]}).filter(function(x){return x[0]>0}).sort(function(a,b){return b[0]-a[0]});
+if(!sc.length)return [];return sc.filter(function(x){return x[0]==sc[0][0]}).map(function(x){return x[1]})}
+function reply(t){t=t.toLowerCase();
+var dd=t.match(/dec(?:ember)?\.?\s*([2-6])/),tq=/\d\s*(?:am|pm)/.test(t);if(dd&&D[dd[1]]&&!tq)return D[dd[1]];
+var PI=tq||/oration|lecture|symposium|panel|quiz|speaker|moderator|session|slide|caf[eé]|inaugur|valedict|dinner|banquet|proffered|award|poster|\bnext\b|\bnow\b|going on|happening|what.s on|who is|tell me about/.test(t);if(PI){var pr=prog(t);if(pr)return pr}
+var hm=t.match(/\bhall\s*([b-e])\b/);if(hm){var fl={b:"1st",c:"2nd",d:"3rd",e:"4th"}[hm[1]];return "<strong>Hall "+hm[1].toUpperCase()+"</strong> is the "+fl+"-floor lecture gallery, "+NB+". "+GET+({d:"\n\nOn 2 December it hosts Workshop 4.",e:"\n\nOn 2 December it hosts Workshop 1."}[hm[1]]||"")+hs(hm[1])}
+if(/programme|program|schedule|agenda|timing|what.s on/.test(t)){setChips(["Dec 2","Dec 3","Dec 4","Dec 5","Dec 6","Back to menu"]);return "Which day? Workshops are on 2 December, and the conference runs 3 to 6 December."}
+if(/b block|hall a|main a|board room|council|meeting|principal/.test(t))return "<strong>Hall A</strong> is the Main Auditorium. <strong>B Block Auditorium</strong> is in B Block, just beyond the Canteen. The <strong>MET Seminar Hall</strong> is on the 1st floor of the Old Academic Block, and Hall B is the 1st-floor lecture gallery of the New Academic Block. The Principal’s office conference room is on the ground floor of the Old Academic Block.";
+if(/airport|flight|railway|train|station|bus stand|bus stop|gandhipuram|hotel|lodg/.test(t))return "<strong>Getting to PSGIMSR</strong> (Peelamedu, Avinashi Road)\nAirport: Coimbatore International Airport is in the same area, a short cab ride away.\nRailway: Coimbatore Junction is roughly 8 to 10 km away. Take a cab, an auto or a city bus.\nBus: from Gandhipuram, city buses run east on Avinashi Road towards Peelamedu, Hopes College and the airport. Ask for the PSG stop.\nBy cab or bus, ask for PSG IMS&R and use <strong>Link Road Gate</strong>.\n\nRecommended hotels: Jade, Vijay Elanza and ITC Welcomhotel.";
+if(/foot|walk|hudco/.test(t))return "<strong>Arriving on foot:</strong> use <strong>HUDCO Colony Gate</strong> (south side). Walk north up the main road, past Main Parking, the Central Library side, A Block and C Block, to the entry in front of B Block. Go in through that entry to reach the Main Auditorium, and <strong>registration is in front of the Main Auditorium</strong>.";
+if(/cab|bus|taxi|car|bike|vehicle|link road|two.?wheel|drive|auto/.test(t))return "<strong>Cabs, buses and other vehicles:</strong> use <strong>Link Road Gate</strong> (west side, by the Main Ground). Walk north along the edge of the Main Ground, turn east along the road in front of the New Academic Block, and carry on east to the junction by the Canteen, then to the entry in front of B Block. Go in through that entry to reach the Main Auditorium, and <strong>registration is in front of the Main Auditorium</strong>.";
+if(/regist|desk|check.?in|badge|kit/.test(t))return "<strong>Registration</strong> is in front of the <strong>Main Auditorium</strong>. Come here first. The only way to the Main Auditorium is through the entry in front of B Block, so there is no other route in. From Link Road Gate, follow the road in front of the New Academic Block east. From HUDCO Colony Gate, walk north past A and C Blocks.";
+if(/toilet|washroom|restroom|loo/.test(t))return "<strong>Toilets in the "+NB+"</strong>\nGround: men’s and women’s near the entrance, and a women’s toilet by the Micro demo rooms.\n1st: men’s and women’s at one end, and a toilet by Biochem Demo Room 3.\n2nd: men’s and women’s beside the Simulation Lab, and a washroom beside Physio Demo Room 3.\n3rd: ladies’ and gents’ washrooms beside the PG room.\n4th: girls’ and boys’ washrooms beside Community Medicine.\nOld Academic Block: toilets on every floor beside the stairs.";
+if(/lift|elevator|ramp|stairs|wheelchair|accessib/.test(t))return "The "+NB+" has <strong>Lift 1 and Lift 2</strong> (one at each end of the central lecture gallery on every floor), several staircases, and a <strong>ramp</strong> at the far end of each floor. Use the ramp for step-free access.";
+if(/water|drink|bubble/.test(t))return W_TXT;if(/food|lunch|tea|coffee|canteen|eat|mess|breakfast/.test(t))return "<strong>Food on 2 December 2026</strong>\n<strong>Breakfast:</strong> Futsal ground.\n<strong>Lunch (1 to 2 pm):</strong> Counter 1, Old Academic Block 4th floor, near the Pharmacology department. Counter 2, New Academic Block 2nd floor, opposite the lecture gallery.\n<strong>Tea and snacks:</strong> Counter 1, Old Academic Block 4th floor, near Pharmacology. Counter 2, New Academic Block 4th floor, near the lecture gallery. Counter 3, near the Simulation Lab on the 2nd floor. Counter 4, Old Academic Block 1st floor, MET hall (coffee serving area).\n\nThe Canteen next to the Main Auditorium is also open. The same counters are used from 3 to 6 December.";
+if(/park/.test(t))return "<strong>Main Parking</strong> is near HUDCO Colony Gate, beside A Block. Staff Parking is by Quarters Gate and is not for delegates. Cabs and buses drop at Link Road Gate.";
+if(/auditorium|plenary|inaugur/.test(t))return "The <strong>Main Auditorium</strong> is next to the Canteen. The only way in is through the entry in front of B Block. It is the plenary venue, and registration is in front of it.";
+if(/volunteer|help|contact|person|who/.test(t))return "<strong>Need help?</strong>\nAsk at the registration desk in front of the Main Auditorium.\n\nThe organising committee’s helpline number will be added here.";
+if(/find my workshop|workshops?$|all workshop|list/.test(t))return "Tell me your <strong>workshop number</strong> (1 to 15), <strong>room number</strong>, <strong>hall name</strong> or a keyword from the title, such as “FISH”, “hemostasis” or “AI”.";
+if(/building|block|where is the venue|how do i get/.test(t))return "Workshops are in two buildings: the <strong>New Academic Block</strong> (its entrance faces the Main Auditorium) and the <strong>Old Academic Block</strong> just east of it. Tell me your workshop for exact directions.";
+var r=match(t);
+if(r.length==1)return ws(r[0]);
+if(r.length>1&&r.length<6){setChips(r.map(function(w){return "Workshop "+w[0]}).concat(["Back to menu"]));return "I found a few matches. Which one do you mean?\n"+r.map(function(w){return "Workshop "+w[0]+": "+w[1]}).join("\n")}
+return prog(t)}
+function ask(t){say(esc(t),"u");if(/menu|start|hi$|hello/i.test(t)){setChips(MAIN);say("What do you need?","b");return}
+var r=reply(t);if(r){if(!/found a few/.test(r))setChips(MAIN);say(r,"b")}else{setChips(MAIN);say("I couldn’t match that. Try a workshop number (1 to 15), a room number, a speaker or session name, or ask about registration, toilets, food or parking. You can also ask at the registration desk.","b")}}
+document.getElementById("f").onsubmit=function(e){e.preventDefault();var i=document.getElementById("q"),v=i.value.trim();if(v){i.value="";ask(v)}};
+say("Welcome to APCON 2026 at PSGIMSR. Workshops are on 2 December 2026. I can guide you to the venue, registration and your workshop room. How are you arriving?","b");setChips(MAIN);
+</script></body></html>
