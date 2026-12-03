@@ -4,21 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#0f6e73">
+<link rel="icon" type="image/webp" href="https://apcon2026.com/assets/apcon2026-logo.webp">
 <title>APCON 2026 Venue and Programme Details Helpbot</title>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#eef3f3;--sur:#fff;--ink:#10282e;--mut:#4d6469;--tea:#0f6e73;--on:#fff;--amb:#f2b134;--bd:#cfdcdc;--me:#10282e;--meT:#fff;--link:#0b5a5f;--card:#f5f9f9;
+  --bg:#eef3f3;--sur:#ffffff;--ink:#10282e;--mut:#425b60;--tea:#0f6e73;--on:#ffffff;
+  --hdr:#0f6e73;--hdrT:#ffffff;--amb:#f2b134;--bd:#c7d7d7;--me:#10282e;--meT:#ffffff;
+  --link:#0b5a5f;--card:#f4f8f8;--fs:15.5px;
   box-sizing:border-box;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#0c1a1d;--sur:#14282c;--ink:#e8f1f1;--mut:#9bb3b6;--tea:#4fb8bd;--on:#08191b;--bd:#274247;--me:#e8f1f1;--meT:#0c1a1d;--link:#7ad3d7;--card:#102226;
+    --bg:#0b181b;--sur:#132529;--ink:#edf5f5;--mut:#a7bfc2;--tea:#4fb8bd;--on:#07191b;
+    --hdr:#0b4b4f;--hdrT:#f1fafa;--bd:#28444a;--me:#e8f1f1;--meT:#0b181b;
+    --link:#84dce0;--card:#0f2024;
   }
 }
 :root[data-theme="dark"]{
-  --bg:#0c1a1d;--sur:#14282c;--ink:#e8f1f1;--mut:#9bb3b6;--tea:#4fb8bd;--on:#08191b;--bd:#274247;--me:#e8f1f1;--meT:#0c1a1d;--link:#7ad3d7;--card:#102226;
+  --bg:#0b181b;--sur:#132529;--ink:#edf5f5;--mut:#a7bfc2;--tea:#4fb8bd;--on:#07191b;
+  --hdr:#0b4b4f;--hdrT:#f1fafa;--bd:#28444a;--me:#e8f1f1;--meT:#0b181b;
+  --link:#84dce0;--card:#0f2024;
 }
+:root[data-size="lg"]{--fs:18px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;height:100dvh;margin:0;overflow:hidden}
 body{
@@ -27,42 +35,51 @@ body{
   display:flex;flex-direction:column;
 }
 header{
-  background:var(--tea);color:var(--on);
+  background:var(--hdr);color:var(--hdrT);
   padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px;
   border-bottom:4px solid var(--amb);
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  flex-shrink:0;
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;
+  flex-shrink:0;box-shadow:0 2px 8px rgba(0,0,0,.12);
+}
+.hdr-brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 240px}
+.hdr-logo{
+  width:44px;height:44px;flex-shrink:0;
+  background:#ffffff;border-radius:12px;padding:3px;
+  object-fit:contain;box-shadow:0 1px 4px rgba(0,0,0,.18);
 }
 .hdr-text{min-width:0}
-header b{font-size:clamp(16px,4.1vw,19px);display:block;line-height:1.25}
+header b{font-size:clamp(15.5px,3.9vw,18.5px);display:block;line-height:1.22}
 header span{font-size:13px;opacity:.92;display:block;margin-top:2px}
-.hdr-actions{display:flex;gap:6px;flex-shrink:0}
+.hdr-actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .hdr-btn{
-  min-height:38px;border:1.5px solid rgba(255,255,255,.45);
-  background:rgba(0,0,0,.14);color:var(--on);
+  min-height:40px;min-width:40px;border:1.5px solid rgba(255,255,255,.42);
+  background:rgba(0,0,0,.18);color:var(--hdrT);
   border-radius:10px;padding:6px 11px;
   font:inherit;font-size:13px;font-weight:700;cursor:pointer;
   touch-action:manipulation;white-space:nowrap;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
 }
-.hdr-btn:hover{background:rgba(0,0,0,.24)}
+.hdr-btn[aria-pressed="true"]{background:var(--amb);color:#10282e;border-color:var(--amb)}
+.hdr-btn:hover{background:rgba(0,0,0,.28)}
+.hdr-btn[aria-pressed="true"]:hover{background:var(--amb)}
 .hdr-btn:active{transform:scale(.97)}
 .wrap{
   flex:1;min-height:0;width:100%;max-width:820px;margin:0 auto;
-  display:flex;flex-direction:column;background:var(--bg);
+  display:flex;flex-direction:column;background:var(--bg);position:relative;
 }
 @media (min-width:820px){
   .wrap{border-left:1px solid var(--bd);border-right:1px solid var(--bd)}
 }
 #log{
-  flex:1;overflow-y:auto;padding:14px 12px 10px;
+  flex:1;overflow-y:auto;padding:14px 12px 12px;
   display:flex;flex-direction:column;gap:10px;
   scroll-behavior:smooth;overscroll-behavior:contain;
 }
 .m{
-  max-width:92%;padding:12px 14px;border-radius:16px;
+  max-width:93%;padding:12px 14px;border-radius:18px;
   white-space:pre-wrap;word-wrap:break-word;
-  font-size:15.5px;line-height:1.55;
-  box-shadow:0 1px 2px rgba(16,40,46,.07);
+  font-size:var(--fs);line-height:1.55;
+  box-shadow:0 1px 3px rgba(16,40,46,.08);
 }
 @media (min-width:600px){.m{max-width:84%}}
 @media (prefers-reduced-motion:no-preference){
@@ -72,91 +89,118 @@ header span{font-size:13px;opacity:.92;display:block;margin-top:2px}
 .b{background:var(--sur);border:1px solid var(--bd);align-self:flex-start;border-top-left-radius:4px}
 .u{background:var(--me);color:var(--meT);align-self:flex-end;border-top-right-radius:4px}
 .m strong{font-weight:700}
+.m .meta{color:var(--mut);font-size:0.92em;font-weight:700}
 .m a{color:var(--link);font-weight:700;text-decoration:underline}
 .m a[href^="tel:"]{
-  display:inline-flex;align-items:center;gap:4px;
-  padding:2px 10px;margin:2px 0;border-radius:999px;
-  background:var(--card);border:1px solid var(--tea);
+  display:inline-flex;align-items:center;gap:5px;min-height:36px;
+  padding:4px 12px;margin:3px 0;border-radius:999px;
+  background:var(--card);border:1.5px solid var(--tea);
   text-decoration:none;
 }
 .tag{
   display:inline-block;background:var(--amb);color:#10282e;
-  border-radius:6px;padding:1px 7px;font-weight:700;font-size:13.5px;margin-right:6px;
+  border-radius:6px;padding:1px 8px;font-weight:700;font-size:0.88em;margin-right:6px;
 }
-.qintro{white-space:normal;line-height:1.45}
+.qintro{white-space:normal;line-height:1.48}
 .qgrid{
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:8px;margin-top:10px;
+  gap:8px;margin-top:11px;
 }
 @media (min-width:560px){.qgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .qtile{
-  min-height:46px;padding:9px 10px;border-radius:12px;
+  min-height:48px;padding:10px 10px;border-radius:12px;
   border:1.5px solid var(--bd);background:var(--card);color:var(--ink);
   display:flex;align-items:center;gap:8px;text-align:left;
-  font:inherit;font-size:14px;font-weight:700;line-height:1.22;
-  cursor:pointer;touch-action:manipulation;transition:background .12s,border-color .12s;
+  font:inherit;font-size:calc(var(--fs) - 1px);font-weight:700;line-height:1.22;
+  cursor:pointer;touch-action:manipulation;transition:background .12s,border-color .12s,transform .08s;
 }
 .qtile:hover,.qtile:active{background:var(--tea);color:var(--on);border-color:var(--tea)}
-.qtile .qi{font-size:17px;line-height:1;flex-shrink:0}
+.qtile:active{transform:scale(.98)}
+.qtile .qi{font-size:18px;line-height:1;flex-shrink:0}
+.to-bottom{
+  position:absolute;right:14px;bottom:122px;z-index:5;
+  min-height:40px;padding:6px 14px;border-radius:999px;
+  border:1.5px solid var(--tea);background:var(--sur);color:var(--ink);
+  font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;
+  box-shadow:0 3px 10px rgba(0,0,0,.16);
+}
+.to-bottom[hidden]{display:none}
 .dock{
   background:var(--sur);border-top:1px solid var(--bd);
   padding-bottom:env(safe-area-inset-bottom,0px);
-  box-shadow:0 -2px 10px rgba(16,40,46,.05);
+  box-shadow:0 -2px 12px rgba(16,40,46,.07);
   flex-shrink:0;
 }
 #chips{
   display:flex;gap:8px;overflow-x:auto;
-  padding:9px 12px 4px;
+  padding:9px 12px 5px;
   scrollbar-width:none;-webkit-overflow-scrolling:touch;
   scroll-snap-type:x proximity;
 }
 #chips::-webkit-scrollbar{display:none}
 #chips button{
-  flex:none;min-height:38px;border:1.5px solid var(--tea);
+  flex:none;min-height:42px;border:1.5px solid var(--tea);
   background:var(--sur);color:var(--ink);
-  border-radius:999px;padding:7px 14px;
+  border-radius:999px;padding:8px 15px;
   font:inherit;font-size:14.5px;font-weight:700;
   cursor:pointer;touch-action:manipulation;white-space:nowrap;
   scroll-snap-align:start;
 }
 #chips button:hover,#chips button:active{background:var(--tea);color:var(--on)}
-form{display:flex;gap:8px;padding:6px 12px 10px;align-items:center}
+form{display:flex;gap:8px;padding:5px 12px 10px;align-items:center}
+.input-wrap{flex:1;min-width:0;position:relative;display:flex;align-items:center}
 input{
-  flex:1;min-width:0;min-height:46px;
+  width:100%;min-width:0;min-height:48px;
   border:1.5px solid var(--bd);background:var(--bg);color:var(--ink);
-  border-radius:24px;padding:10px 15px;font:inherit;font-size:16px;
+  border-radius:24px;padding:10px 42px 10px 16px;font:inherit;font-size:16px;
 }
-form button{
-  min-height:46px;border:0;background:var(--tea);color:var(--on);
+.clr-q{
+  position:absolute;right:4px;width:38px;height:38px;
+  border:0;border-radius:50%;background:transparent;color:var(--mut);
+  font:inherit;font-size:16px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+.clr-q[hidden]{display:none}
+form button[type="submit"]{
+  min-height:48px;border:0;background:var(--tea);color:var(--on);
   border-radius:24px;padding:0 20px;font:inherit;font-size:15.5px;font-weight:700;
   cursor:pointer;touch-action:manipulation;flex-shrink:0;
 }
-form button:hover{opacity:.93}
-form button:active{transform:scale(.97)}
+form button[type="submit"]:hover{opacity:.93}
+form button[type="submit"]:active{transform:scale(.97)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
 </style>
 </head>
 <body>
-<header>
-  <div class="hdr-text">
-    <b>APCON 2026 Venue and Programme Details Helpbot</b>
-    <span>PSGIMS&amp;R, Coimbatore · 2–6 Dec 2026 · Tap a topic or ask</span>
+<header role="banner">
+  <div class="hdr-brand">
+    <img class="hdr-logo" src="https://apcon2026.com/assets/apcon2026-logo.webp" alt="APCON 2026 logo" width="44" height="44" decoding="async" onerror="this.style.display='none'">
+    <div class="hdr-text">
+      <b>APCON 2026 Venue and Programme Details Helpbot</b>
+      <span>PSGIMS&amp;R, Coimbatore · 2–6 Dec 2026 · Tap a topic or ask</span>
+    </div>
   </div>
   <div class="hdr-actions">
-    <button type="button" class="hdr-btn" id="menuBtn" title="Show quick topics">Topics</button>
-    <button type="button" class="hdr-btn" id="themeBtn" aria-label="Toggle dark or light theme">🌙 Theme</button>
+    <button type="button" class="hdr-btn" id="menuBtn" aria-label="Show all quick topics">☰ Topics</button>
+    <button type="button" class="hdr-btn" id="sizeBtn" aria-label="Toggle large text" aria-pressed="false">Aa</button>
+    <button type="button" class="hdr-btn" id="themeBtn" aria-label="Toggle dark or light theme" aria-pressed="false">🌙 Dark</button>
+    <button type="button" class="hdr-btn" id="clearBtn" aria-label="Clear chat and reset">↺ Clear</button>
   </div>
 </header>
-<div class="wrap">
-  <div id="log" aria-live="polite"></div>
+<main class="wrap" role="main">
+  <div id="log" role="log" aria-live="polite" aria-relevant="additions"></div>
+  <button type="button" id="toBottom" class="to-bottom" hidden aria-label="Scroll to latest message">↓ Latest</button>
   <div class="dock">
-    <div id="chips" aria-label="Quick suggestions"></div>
+    <div id="chips" role="region" aria-label="Quick suggestions"></div>
     <form id="f">
-      <input id="q" placeholder="Ask Hall 1–12, Room 1–26, speaker, or “water”" autocomplete="off" enterkeyhint="send" aria-label="Your question">
+      <div class="input-wrap">
+        <input id="q" placeholder="Ask Hall 1–12, Room 1–26, speaker, or “water”" autocomplete="off" enterkeyhint="send" aria-label="Your question">
+        <button type="button" id="clrQ" class="clr-q" hidden aria-label="Clear typed question">✕</button>
+      </div>
       <button type="submit">Ask</button>
     </form>
   </div>
-</div>
+</main>
 <script>
 var NB = "New Academic Block";
 var OB = "Old Academic Block";
@@ -276,8 +320,8 @@ var LG = "Halls B to E are the lecture galleries of the New Academic Block: Hall
 var D = {
   "2": "<strong>2 December 2026: Workshops</strong>\n15 workshops run in the New and Old Academic Blocks from 8:00 am to 5:00 pm. Tell me your workshop number (1–15), room number, or topic for exact directions.",
   "3": "<strong>3 December 2026 (Main Auditorium unless stated)</strong>\n7:45–8:30 am: Registration (in front of Main Auditorium)\n8:30–9:00 am: Inauguration\n9:00–10:00 am: Guest Lecture — Dr. Murali Varma, Computational Pathology: “Let’s make haste slowly”\n10:00–10:30 am: Tea\n10:30 am–12:30 pm: Slide Seminar — “Oddities in the Ordinary: Rare Non-Neoplastic Lesions Unearthed by Routine Needle Biopsy”\n12:30–1:30 pm: Lunch\n1:30–2:30 pm: Slide Seminar — Dr. Murali Varma, Pitfalls in Genito Urinary Pathology\n2:30–4:30 pm: Symposium — Ancillary Testing in Gastrointestinal Cancers\n4:00 pm (printed programme lists 4:30–5:30 pm): General Body Meeting of IAP-ID (Hall B, 1st-floor lecture gallery)\n5:30 pm onwards: Meeting concludes and Tea\n6:00 pm onwards: IAPM Inauguration",
-  "4": "<strong>4 December 2026 (Main Auditorium unless stated)</strong>\n8:30–10:15 am: Dr K C Basu Mallick Award Papers (5) and KS Ratnakar Best Paper (4) Award Presentations\n10:20–11:05 am: Dr B K Aikat Oration — Asaranti Kar\n11:10–11:25 am: Tea Break & Poster Walk\n11:25 am–12:10 pm: Guest Lecture 1 — Abbas Agaimy (soft tissue neoplasia)\n12:15–1:00 pm: Panel Discussion 1 — Crafting A Career in Pathology\n1:00–2:00 pm: Lunch & Poster Viewing\n2:00–5:00 pm Parallel sessions: Beginners Café (Main Auditorium); Moderated Slide Seminars in Halls B & C; CMEs in Hall D; Hematology in Hall E\n3:00–4:00 pm: ICP Executive Council Meeting (Principal’s office conference room, Old Academic Block ground floor)\n4:00–5:00 pm: IJPM Editorial Board Meeting (MET Seminar Hall, 1st floor, Old Academic Block)\n5:00–7:00 pm: IAPM Executive Council Meeting (MET Seminar Hall, 1st floor, Old Academic Block)\n5:00–8:00 pm: Poster Review (Poster Kiosk area) & Proffered Papers (oral papers run 4:00–8:00 pm in New Academic Block Demo Rooms)\n8:00 pm onwards: Dinner\n\n" + LG,
-  "5": "<strong>5 December 2026 (Main Auditorium unless stated)</strong>\n8:30–9:15 am: Dr Gaya Prasad Memorial Symposium — The Art and Science of Visuals in Pathology\n9:20–10:05 am: ICP Oration — Vani Santosh\n10:10–10:55 am: Dr C I Jhala Oration — Vatsala Misra\n10:55–11:15 am: Tea Break & Poster Walk\n11:20 am–12:05 pm: Tamil Nadu & Puducherry Chapter Oration — Prathiba D\n12:05–12:40 pm: Haematology Slide Seminar / Panel Discussion 2 (Main Auditorium) and Panel Discussion 3 on Pathology Education in India (B Block Auditorium)\n12:45–1:30 pm: Guest Lecture 2 — Kamaljeet Singh, 2026 WHO breast tumor update\n1:30–2:00 pm: Lunch & Poster Review\n2:00–4:00 pm Parallel sessions: Beginners Café (Main Auditorium); Oncopath Slide Seminars in Halls B to E\n4:00–5:00 pm: Poster Review (Poster Kiosk), Proffered Papers (oral papers run 4:00–6:30 pm in Demo Rooms), and ICP GBM (Hall A / Main Auditorium)\n5:00–7:00 pm: IAPM GBM (Hall A / Main Auditorium)\n8:00 pm onwards: Banquet Dinner\n\n" + LG,
+  "4": "<strong>4 December 2026 (Main Auditorium unless stated)</strong>\n8:30–10:15 am: Dr K C Basu Mallick Award Papers (5) and KS Ratnakar Best Paper (4) Award Presentations\n10:20–11:05 am: Dr B K Aikat Oration — Asaranti Kar\n11:10–11:25 am: Tea Break & Poster Walk\n11:25 am–12:10 pm: Guest Lecture 1 — Abbas Agaimy (soft tissue neoplasia)\n12:15–1:00 pm: Panel Discussion 1 — Crafting A Career in Pathology\n1:00–2:00 pm: Lunch & Poster Viewing\n2:00–5:00 pm Parallel sessions: Beginners Café (Main Auditorium); Moderated Slide Seminars in Halls B & C; CMEs in Hall D; Hematology in Hall E\n3:00–4:00 pm: ICP Executive Council Meeting (Principal’s office conference room, Old Academic Block ground floor)\n4:00–5:00 pm: IJPM Editorial Board Meeting (MET Seminar Hall, 1st floor, Old Academic Block)\n5:00–7:00 pm: IAPM Executive Council Meeting (MET Seminar Hall, 1st floor, Old Academic Block)\n5:00–8:00 pm: Poster Review (South Gate of Main Auditorium) & Proffered Papers (oral papers run 4:00–8:00 pm in New Academic Block Demo Rooms)\n8:00 pm onwards: Dinner (white tent with stalls, east of Main Auditorium)\n\n" + LG,
+  "5": "<strong>5 December 2026 (Main Auditorium unless stated)</strong>\n8:30–9:15 am: Dr Gaya Prasad Memorial Symposium — The Art and Science of Visuals in Pathology\n9:20–10:05 am: ICP Oration — Vani Santosh\n10:10–10:55 am: Dr C I Jhala Oration — Vatsala Misra\n10:55–11:15 am: Tea Break & Poster Walk\n11:20 am–12:05 pm: Tamil Nadu & Puducherry Chapter Oration — Prathiba D\n12:05–12:40 pm: Haematology Slide Seminar / Panel Discussion 2 (Main Auditorium) and Panel Discussion 3 on Pathology Education in India (B Block Auditorium)\n12:45–1:30 pm: Guest Lecture 2 — Kamaljeet Singh, 2026 WHO breast tumor update\n1:30–2:00 pm: Lunch & Poster Review\n2:00–4:00 pm Parallel sessions: Beginners Café (Main Auditorium); Oncopath Slide Seminars in Halls B to E\n4:00–5:00 pm: Poster Review (South Gate of Main Auditorium), Proffered Papers (oral papers run 4:00–6:30 pm in Demo Rooms), and ICP GBM (Hall A / Main Auditorium)\n5:00–7:00 pm: IAPM GBM (Hall A / Main Auditorium)\n8:00 pm onwards: Banquet Dinner (white tent with stalls, east of Main Auditorium)\n\n" + LG,
   "6": "<strong>6 December 2026</strong>\n8:30–9:15 am: Timely Topic — Quality control of AI assisted Pathology (Main Auditorium)\n9:20–10:35 am: Plenary Poster Award Session (Main Auditorium)\n10:40–11:40 am: Usha Hardas Infectious Disease Symposium (Main Auditorium) and Practicing Pathologists’ Session (B Block Auditorium)\n11:40 am–12:00 pm: Tea Break\n12:00–1:00 pm: APCON PG Quiz 2026 (Main Auditorium) and APCON UG Quiz 2026 (B Block Auditorium; programme also notes Hall A)\n1:00–1:30 pm: Valedictory Function And Installation of New Office Bearers (venue not stated in the programme)\n1:30 pm onwards: Concluding Lunch"
 };
 
@@ -379,7 +423,7 @@ function mi(x){
   return (+a[0]) * 60 + (+a[1]);
 }
 function fm(s){
-  return "<strong>" + s.n + "</strong>\nDec " + s.d + ", " + tm(s.s) + (s.e ? " to " + tm(s.e) : " onwards") + "\n" + s.v + (s.p ? "\n" + s.p : "");
+  return "<strong>" + s.n + "</strong>\n<span class='meta'>🕒 Dec " + s.d + ", " + tm(s.s) + (s.e ? " to " + tm(s.e) : " onwards") + "</span>\n📍 " + s.v + (s.p ? "\n👥 " + s.p : "");
 }
 function lst(a){
   return a.slice(0, 10).map(fm).join("\n\n") + (a.length > 10 ? "\n\nAsk about a specific session, day, or speaker for the rest." : "");
@@ -764,7 +808,8 @@ function reply(t){
       "<strong>Lunch (1 to 2 pm on 2 Dec; same 3 to 6 Dec):</strong> White tent with stalls, east of the Main Auditorium (Scientific Stalls &amp; lunch area).\n" +
       "<strong>Tea and snacks:</strong> Lawn area next to the Main Auditorium.\n\n" +
       "The canteen next to the Main Auditorium is <strong>closed</strong>. Food stalls are set up around the stall area, and another canteen near <strong>A Block</strong> is open.\n\n" +
-      "Lunch and tea are in the same places from 3 to 6 December." + extra;
+      "Breakfast, lunch and tea are in the same places from 3 to 6 December.\n" +
+      "Dinner is on 4 and 5 December only, at the white tent with stalls, east of the Main Auditorium." + extra;
   }
   if (/park/.test(t)){
     return "<strong>Main Parking</strong> is near HUDCO Colony Gate, beside A Block (parking sheds are also along the south hospital side). Staff Parking is by Quarters Gate and is not for delegates. Cabs and buses come in through Link Road Gate and drop delegates in front of the Main Auditorium.";
@@ -850,10 +895,38 @@ function ask(t){
   }
 }
 
+var qInput = document.getElementById("q");
+var clrQ = document.getElementById("clrQ");
+var toBottom = document.getElementById("toBottom");
+
+function syncClr(){
+  if (clrQ && qInput) clrQ.hidden = !qInput.value.length;
+}
+if (qInput){
+  qInput.oninput = syncClr;
+}
+if (clrQ){
+  clrQ.onclick = function(){
+    qInput.value = "";
+    syncClr();
+    qInput.focus();
+  };
+}
+if (log && toBottom){
+  log.onscroll = function(){
+    var gap = log.scrollHeight - log.scrollTop - log.clientHeight;
+    toBottom.hidden = gap < 90;
+  };
+  toBottom.onclick = function(){
+    log.scrollTop = log.scrollHeight;
+    toBottom.hidden = true;
+  };
+}
+
 document.getElementById("f").onsubmit = function(e){
   e.preventDefault();
-  var i = document.getElementById("q"), v = i.value.trim();
-  if (v){ i.value = ""; ask(v); }
+  var v = qInput.value.trim();
+  if (v){ qInput.value = ""; syncClr(); ask(v); }
 };
 log.onclick = function(e){
   var el = e.target && e.target.closest ? e.target.closest("[data-ask]") : null;
@@ -863,22 +936,64 @@ document.getElementById("menuBtn").onclick = function(){
   setChips(MAIN);
   say(welcomeCard(true), "b");
 };
+document.getElementById("clearBtn").onclick = function(){
+  log.innerHTML = "";
+  setChips(MAIN);
+  say(welcomeCard(false), "b");
+  if (toBottom) toBottom.hidden = true;
+};
+
+function savePref(k, v){
+  try { localStorage.setItem(k, v); } catch (_){}
+}
+function loadPref(k){
+  try { return localStorage.getItem(k); } catch (_){ return null; }
+}
+
 function syncThemeBtn(){
   var btn = document.getElementById("themeBtn");
   if (!btn) return;
   var darkPref = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
   var cur = document.documentElement.getAttribute("data-theme") || (darkPref ? "dark" : "light");
-  btn.textContent = cur === "dark" ? "☀️ Light" : "🌙 Dark";
+  var isDark = cur === "dark";
+  btn.textContent = isDark ? "☀️ Light" : "🌙 Dark";
+  btn.setAttribute("aria-pressed", String(isDark));
 }
+function syncSizeBtn(){
+  var btn = document.getElementById("sizeBtn");
+  if (!btn) return;
+  var isLg = document.documentElement.getAttribute("data-size") === "lg";
+  btn.textContent = isLg ? "Aa−" : "Aa+";
+  btn.setAttribute("aria-pressed", String(isLg));
+  btn.setAttribute("aria-label", isLg ? "Switch to normal text size" : "Switch to large text size");
+}
+
 document.getElementById("themeBtn").onclick = function(){
   var root = document.documentElement;
   var darkPref = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
   var cur = root.getAttribute("data-theme") || (darkPref ? "dark" : "light");
-  root.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+  var next = cur === "dark" ? "light" : "dark";
+  root.setAttribute("data-theme", next);
+  savePref("apcon_theme", next);
   syncThemeBtn();
 };
+document.getElementById("sizeBtn").onclick = function(){
+  var root = document.documentElement;
+  var isLg = root.getAttribute("data-size") === "lg";
+  var next = isLg ? "normal" : "lg";
+  root.setAttribute("data-size", next);
+  savePref("apcon_size", next);
+  syncSizeBtn();
+};
+
+var savedTheme = loadPref("apcon_theme");
+if (savedTheme === "dark" || savedTheme === "light") document.documentElement.setAttribute("data-theme", savedTheme);
+var savedSize = loadPref("apcon_size");
+if (savedSize === "lg") document.documentElement.setAttribute("data-size", "lg");
 
 syncThemeBtn();
+syncSizeBtn();
+syncClr();
 say(welcomeCard(false), "b");
 setChips(MAIN);
 </script>
